@@ -49,7 +49,11 @@ int file_extract(const char *source, const char *offset_f, const char *bytes_f)
             chunk = (size_t)rem;
         else
             chunk = sizeof(buf);
-        ssize_t r = read(fd, buf, chunk);
+        ssize_t r;
+        do
+        {
+            r = read(fd, buf, chunk);
+        }while(r==-1 && errno==EINTR);
         if (r == 0)
         {
             break;
@@ -63,9 +67,14 @@ int file_extract(const char *source, const char *offset_f, const char *bytes_f)
         ssize_t total_write = 0;
         while (total_write < r)
         {
-            ssize_t w = write(1, buf + total_write, r - total_write);
+            ssize_t w;
+            do
+            {
+                w = write(1, buf + total_write, r - total_write);
+            }while(w==-1 && errno==EINTR);
             if (w == 0)
             {
+                fprintf(stderr, "write made no progress\n");
                 fail = 1;
                 break;
             }

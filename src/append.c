@@ -2,6 +2,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <string.h>
+#include <errno.h>
 #include "fileutil.h"
 int file_append(const char *source, const char *text)
 {
@@ -17,7 +18,11 @@ int file_append(const char *source, const char *text)
     ssize_t len = strlen(text);
     while (x < len)
     {
-        ssize_t w = write(fd, text + x, len - x);
+        ssize_t w;
+        do
+        {
+            w = write(fd, text + x, len - x);
+        }while(w==-1 && errno==EINTR);
         if (w == 0)
         {
             fprintf(stderr, "write made no progress\n");

@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
-#include <string.h>
+#include <inttypes.h>
 #include "fileutil.h"
 int file_size(const char *source)
 {
@@ -22,7 +22,7 @@ int file_size(const char *source)
     }
     else
     {
-        printf("file size: %ld", n);
+        printf("file size: %jd bytes\n", (intmax_t)n);
     }
     if (close(fd) == -1)
     {

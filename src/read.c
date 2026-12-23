@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <errno.h>
 #include "fileutil.h"
 int file_read(const char *source) {
     int fd;
@@ -13,7 +14,10 @@ int file_read(const char *source) {
         return 1;
     }
     while (1) {
-        n = read(fd, buf, sizeof(buf));
+        do
+        {
+            n = read(fd, buf, sizeof(buf));
+        }while(n==-1 && errno==EINTR);
         if (n == 0) {
             break;
         }
@@ -24,7 +28,11 @@ int file_read(const char *source) {
         }
         ssize_t x = 0;
         while (x < n) {
-            ssize_t w = write(STDOUT_FILENO, buf + x, n - x);
+            ssize_t w;
+            do
+            {
+                w = write(STDOUT_FILENO, buf + x, n - x);
+            }while(w==-1 && errno==EINTR);
             if (w == -1) {
                 perror("write");
                 fail = 1;
