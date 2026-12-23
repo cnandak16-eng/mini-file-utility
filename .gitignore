@@ -1,0 +1,10 @@
+
+# Compiled executable
+/a
+
+# Object files
+*.o
+
+# Generated test files
+/dest.txt
+src/sample.txt
